@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="sk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bee Playball</title>
+<title>Bee PB</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bee Playball"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bee PB"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#f3f1ee;--fg:#1c2a2d;--card:#fff;--mut:#5d6b6e;--hc:#1c2a2d;--mb:var(--fg);--mf:var(--bg);--mbd:var(--line);--A:#c8284f;--B:#17808a;--line:#d8d4cf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--fg:#eef4f4;--card:#000;--mut:#a3b3b5;--hc:#eef4f4;--line:#2e3a3a}}
@@ -58,7 +58,7 @@ details .rb{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area
 #pp .x{min-height:34px;min-width:34px;padding:0;border:0;background:none;font-size:1.3rem;line-height:1}
 #pw{color:#e0a800;font-size:.78rem;min-height:1em;margin-top:4px}
 </style></head><body><main>
-<div class="top"><h1>Playball</h1><div class="rt"><button id="pal" aria-label="Farby tímov a plochy" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7 3 3 7 3 12s4 9 8.5 9c1.6 0 2.2-1 1.7-2.2-.5-1.2.2-2.3 1.5-2.3H17a4 4 0 004-4c0-5-4-9.5-9-9.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7.8" cy="11.5" r="1.4" fill="#ff4d79"/><circle cx="10.5" cy="7.4" r="1.4" fill="#ffb300"/><circle cx="15.2" cy="7.6" r="1.4" fill="#27e3d6"/><circle cx="17.6" cy="11.3" r="1.4" fill="#7be04f"/></svg></button><button id="snd" aria-label="Zvuk" aria-pressed="true">♪</button><label class="sw"><span>Tmavý</span><input type="checkbox" id="dk" role="switch" aria-label="Tmavý režim"></label></div></div>
+<div class="top"><h1>Bee PB</h1><div class="rt"><button id="pal" aria-label="Farby tímov a plochy" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7 3 3 7 3 12s4 9 8.5 9c1.6 0 2.2-1 1.7-2.2-.5-1.2.2-2.3 1.5-2.3H17a4 4 0 004-4c0-5-4-9.5-9-9.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7.8" cy="11.5" r="1.4" fill="#ff4d79"/><circle cx="10.5" cy="7.4" r="1.4" fill="#ffb300"/><circle cx="15.2" cy="7.6" r="1.4" fill="#27e3d6"/><circle cx="17.6" cy="11.3" r="1.4" fill="#7be04f"/></svg></button><button id="snd" aria-label="Zvuk" aria-pressed="true">♪</button><label class="sw"><span>Tmavý</span><input type="checkbox" id="dk" role="switch" aria-label="Tmavý režim"></label></div></div>
 <div class="bar"><div class="sc" id="A"><span id="nA">Ružový</span> <b id="sA">0</b></div><div class="sc" id="B"><span id="nB">Tyrkysový</span> <b id="sB">0</b></div></div>
 <div id="stat"></div><div id="msg"></div>
 <svg id="svg" role="img" aria-label="Hracia plocha"></svg>
