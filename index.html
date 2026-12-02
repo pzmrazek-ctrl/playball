@@ -129,13 +129,13 @@ html[data-anim="off"] #hl{animation:none}
 <div id="bw"><svg id="svg" role="img" aria-label="Hracia plocha"></svg><svg id="hl" aria-hidden="true"></svg><svg id="ov" aria-hidden="true"></svg></div>
 <div class="btns"><button class="main" id="end">Ukončiť ťah</button><button id="undo">Zrušiť ťah</button><button id="new">Nová hra</button>
 <select id="pl" aria-label="Počet hráčov"><option value="v">PC: 1 – veľmi ľahký</option><option value="e">PC: 2 – ľahký</option><option value="m">PC: 3 – stredný</option><option value="t">PC: 4 – ťažký</option><option value="h">PC: 5 – expert</option><option value="2">Dvaja hráči</option></select>
-<select id="mode" aria-label="Režim"><option value="n">Do 3 gólov</option><option value="a">2 góly po sebe</option></select></div>
+<select id="bsz" aria-label="Veľkosť plochy"><option value="3">3 vs 3</option><option value="4">4 vs 4</option></select></div>
 <div id="pp" role="dialog" aria-label="Farby" hidden></div>
 <details><summary>Pravidlá</summary><div class="rb">
 <p>Hra podľa pravidiel stolovej hry Playball od vydavateľstva Border Line Editions.</p>
 <p>Ťah: 1 až 3 pohyby (v prvom ťahu sady len 2). Pohyb = krok na susedné voľné políčko alebo skok cez jedného či viacerých susedných hráčov na prvé voľné políčko v tom smere (ak tam nie je voľné políčko, takýto skok sa nedá spraviť). Skok sa počíta ako jeden pohyb.</p>
 <p>Lopta: hráč ju získa, keď vstúpi na jej políčko alebo preskočí hráča, ktorý ju nesie. Prihrávky sú neobmedzené, nie sú pohyb a idú v priamej línii bez súperovho hráča v ceste.</p>
-<p>Políčka s bodkou môžeš len prejsť, ťah na nich skončiť nesmieš. Do súperovej koncovej zóny môže hráč len s loptou – to je gól. Počas ťahu musíš urobiť aspoň jeden zmysluplný pohyb. Vyhráva prvý tím s troma gólmi. Po góle začína tím, ktorý ho dostal. Základná hra sa hrá do 3 gólov, pokročilá do 2 gólov po sebe.</p><p><b>Počítač:</b> ľahký často robí chyby a občas prehliadne gól, stredný hrá solídne, ťažký navyše bráni a nenechá ti voľnú gólovú šancu. Úroveň vyberieš v rozbaľovacom zozname vedľa tlačidla Nová hra.</p><p><b>Rozšírená plocha:</b> v nastaveniach (ikona palety) ju zapneš prepínačom. Hrá sa so 4 hráčmi na každej strane na väčšej ploche, pravidlá ostávajú rovnaké. Zmena plochy spustí novú hru.</p><p><b>Pridať na plochu:</b> iPhone – Zdieľať → Pridať na plochu. Android – menu ⋮ → Pridať na plochu alebo Inštalovať aplikáciu.</p><button id="inst" hidden>Inštalovať aplikáciu</button> <button onclick="this.closest('details').open=false">Zavrieť</button></div></details>
+<p>Políčka s bodkou môžeš len prejsť, ťah na nich skončiť nesmieš. Do súperovej koncovej zóny môže hráč len s loptou – to je gól. Počas ťahu musíš urobiť aspoň jeden zmysluplný pohyb. Vyhráva prvý tím s troma gólmi. Po góle začína tím, ktorý ho dostal. Plochu si môžeš zvoliť: 3 vs 3 alebo 4 vs 4 hráči na tím.</p><p><b>Počítač:</b> ľahký často robí chyby a občas prehliadne gól, stredný hrá solídne, ťažký navyše bráni a nenechá ti voľnú gólovú šancu. Úroveň vyberieš v rozbaľovacom zozname vedľa tlačidla Nová hra.</p><p><b>Rozšírená plocha:</b> v nastaveniach (ikona palety) ju zapneš prepínačom. Hrá sa so 4 hráčmi na každej strane na väčšej ploche, pravidlá ostávajú rovnaké. Zmena plochy spustí novú hru.</p><p><b>Pridať na plochu:</b> iPhone – Zdieľať → Pridať na plochu. Android – menu ⋮ → Pridať na plochu alebo Inštalovať aplikáciu.</p><button id="inst" hidden>Inštalovať aplikáciu</button> <button onclick="this.closest('details').open=false">Zavrieť</button></div></details>
 </main>
 <script>
 const R=34,S=Math.sqrt(3)/2,NS='http://www.w3.org/2000/svg';
@@ -151,7 +151,7 @@ const valid=(c,y)=>c>=0&&c<=CM&&y>=0&&y<=YM&&(c%2?y%2===0:y%2===1);
 const isDot=(c,y)=>DOT.has(c+','+y);
 const oppZone=(t,c,y)=>c%2===1&&y===(t==='A'?YM:0);
 const px=(c,y)=>[(c*1.5+1)*R,(y*S+1)*R];
-let P,ball,turn,left,moved,first,sel,snap,score,streak,over,msg,gen=0,aiBusy=false,pausing=false;document.documentElement.dataset.skin='bee';
+let P,ball,turn,left,moved,first,sel,snap,score,over,msg,gen=0,aiBusy=false,pausing=false;document.documentElement.dataset.skin='bee';
 const DEF={A:'#ff4d79',B:'#4d9bff'};
 let pal={};try{pal=JSON.parse(localStorage.getItem('pbPal'))||{}}catch(e){pal={}}
 const HEXOK=h=>typeof h==='string'&&/^#[0-9a-f]{6}$/i.test(h);for(const k of['A','B','bg','cell','line'])if(pal[k]&&!HEXOK(pal[k]))delete pal[k];
@@ -256,7 +256,7 @@ const carrier=()=>at(ball[0],ball[1]);
 const copy=()=>({P:P.map(p=>({...p})),ball:[...ball]});
 function setup(starter,glide){gen++;dancing=false;aiBusy=false;pausing=false;clearFx();P=[];for(const c of GC){P.push({t:'A',c,y:2});P.push({t:'B',c,y:YM-2})}ball=[CM/2,YM/2];turn=starter;left=2;moved=0;first=true;sel=null;snap=copy();if(!glide||!vis.p.length)snapVis()}
 const startMsg=()=>vsAI()?'Začínaš ty ('+NAME.B.toLowerCase()+'). Klikni na svojho hráča.':'Začína '+NAME.A.toLowerCase()+' tím. Klikni na svojho hráča.';
-function newGame(){score={A:0,B:0};streak={t:null,n:0};over=false;setup(vsAI()?'B':'A');msg=startMsg();render()}
+function newGame(){score={A:0,B:0};over=false;setup(vsAI()?'B':'A');msg=startMsg();render()}
 function moves(i){const p=P[i],r=[],carry=ball[0]===p.c&&ball[1]===p.y;
  const add=(c,y,jmp,ex)=>{const has=carry||(ball[0]===c&&ball[1]===y)||jmp.some(j=>P[j].c===ball[0]&&P[j].y===ball[1]);
   if(oppZone(p.t,c,y)&&!has)return;r.push({c,y,has,jmp,...ex})};
@@ -281,8 +281,8 @@ function danceMove(i,g){if(g!==gen||!dancing)return;const p=P[i],d=dur('dance')*
   p.c=c;p.y=y;const[x,yy]=pT(i);twP[i]=mkTw(vis.p[i],x,yy,'dance');render()}
  setTimeout(()=>danceMove(i,g),o.length?d:250)}
 function startDance(t,g){if(g!==gen||!anim)return;dancing=true;danceBlock.clear();danceLast.length=0;render();P.forEach((p,i)=>{if(p.t===t){setTimeout(()=>danceSpin(i,g),Math.random()*350);setTimeout(()=>danceMove(i,g),Math.random()*500)}})}
-function goal(t,gc,gy,dl){score[t]++;if(streak.t===t)streak.n++;else streak={t,n:1};
- const g=gen,win=$('mode').value==='a'?streak.n>=2:score[t]>=3;sel=null;
+function goal(t,gc,gy,dl){score[t]++;
+ const g=gen,win=score[t]>=3;sel=null;
  setTimeout(()=>{if(g===gen)clap()},dl);fxGoal(t,gc,gy,dl);
  if(win)setTimeout(()=>startDance(t,g),dl);else spinTeam(t,gc,gy,dl);
  if(win){over=true;msg='Gól! '+NAME[t]+' tím vyhráva. Hru spustíš tlačidlom Nová hra.'}
@@ -379,7 +379,7 @@ function render(){gD.replaceChildren();gL.replaceChildren();
  $('stat').innerHTML=over?'<b>Koniec hry</b>':pausing?'<b>Gól!</b>':'Na ťahu: <b>'+NAME[turn]+' tím</b> – zostáva pohybov: <b>'+left+'</b>';
  $('msg').textContent=msg||(over?'':vsAI()&&turn==='A'?'Počítač hrá…':'Vyber hráča: žlté políčka sú pohyby, včela otočená k lopte môže prijať prihrávku.');
  if(vsAI()&&turn==='A'&&!over&&!pausing&&!aiBusy){aiBusy=true;const g=gen;setTimeout(()=>{if(g===gen)aiTurn()},anim?470:300)}}
-$('end').onclick=()=>endTurn();$('undo').onclick=undo;$('new').onclick=()=>newGame();$('mode').onchange=newGame;$('pl').onchange=()=>{try{localStorage.setItem('pbLvl',$('pl').value)}catch(e){}newGame()};
+$('end').onclick=()=>endTurn();$('undo').onclick=undo;$('new').onclick=()=>newGame();$('pl').onchange=()=>{try{localStorage.setItem('pbLvl',$('pl').value)}catch(e){}newGame()};
 const vsAI=()=>$('pl').value!=='2';
 const hd=(a,b)=>{const dx=Math.abs(a.c-b[0]),dy=Math.abs(a.y-b[1]);return dx+Math.max(0,(dy-dx)/2)};
 const LV={v:{noise:160,goal:.3,def:false},e:{noise:90,goal:.6,def:false},m:{noise:18,goal:1,def:false},t:{noise:5,goal:1,def:true,k:60,chk:25},h:{noise:1.5,goal:1,def:true,k:400,chk:120}};
@@ -471,7 +471,6 @@ function paintPanel(){const sw=(t)=>SW.map(c=>`<button class="c${teamCol(t).toLo
  <h3>Horný tím – ${NAME.A}</h3><div class="row">${sw('A')}<input type="color" data-t="A" value="${teamCol('A')}" aria-label="Vlastná farba horného tímu"></div>
  <h3>Dolný tím – ${NAME.B}</h3><div class="row">${sw('B')}<input type="color" data-t="B" value="${teamCol('B')}" aria-label="Vlastná farba dolného tímu"></div>
  <div id="pw"></div>
- <h3>Veľkosť plochy</h3><div class="row"><label class="sw" style="padding-left:0"><span>Rozšírená plocha (4 hráči na strane)</span><input type="checkbox" id="ppb" role="switch" aria-label="Rozšírená hracia plocha so 4 hráčmi na každej strane"${BIG?' checked':''}></label></div>
   <h3>Hracia plocha</h3>${pk('bg','Pozadie',bgDef)}${pk('cell','Políčka','#16202a')}${pk('line','Čiary','#ffb300')}
  <h3>Animácie</h3><div class="row"><label class="sw" style="padding-left:0"><span>Animácie ťahov a gólov</span><input type="checkbox" id="ppa" role="switch" aria-label="Animácie"${anim?' checked':''}></label></div>
  <div class="row" style="margin-top:10px"><button class="sm" id="ppr">Obnoviť predvolené</button></div>`;
@@ -490,9 +489,10 @@ $('pp').addEventListener('input',e=>{const i=e.target;if(i.type!=='color')return
  applyPal(true,true,true)});
 $('pp').addEventListener('change',e=>{if(e.target.type==='color')paintPanel()});
 function applyBoard(big){setBoard(big);setVB();try{localStorage.setItem('pbBig',big?'1':'0')}catch(e){}clearFx();buildBoard();newGame()}
-$('pp').addEventListener('change',e=>{if(e.target.id!=='ppb')return;const big=e.target.checked;
- if((score.A+score.B>0||moved>0||!first)&&!confirm('Zmena plochy spustí novú hru. Pokračovať?')){e.target.checked=!big;return}
- applyBoard(big)});
+$('bsz').value=BIG?'4':'3';
+$('bsz').onchange=e=>{const big=e.target.value==='4';
+ if((score.A+score.B>0||moved>0||!first)&&!confirm('Zmena plochy spustí novú hru. Pokračovať?')){e.target.value=BIG?'4':'3';return}
+ applyBoard(big)};
 document.addEventListener('click',e=>{if(!$('pp').hidden&&!e.target.closest('#pp'))openPal(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pp').hidden)openPal(false)});
 applyPal(false);
