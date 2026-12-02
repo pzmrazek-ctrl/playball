@@ -365,7 +365,7 @@ function fxGoal(t,gc,gy,dl){clearFx();if(!anim)return;const r=rm(),t0=performanc
  fx.push({t0,d:r?1500:1400,els:ps.map(q=>q.e),upd(u){const T=u*(r?1.5:1.4);ps.forEach(q=>{const lt=clamp(T*1000/q.life,0,1),k=4,dd=q.sp*(1-Math.exp(-k*T))/k;
    q.e.setAttribute('cx',(gx+Math.cos(q.an)*dd).toFixed(1));q.e.setAttribute('cy',(gyy+Math.sin(q.an)*dd).toFixed(1));
    q.e.setAttribute('r',(q.sz*(1-lt*.7)).toFixed(2));q.e.setAttribute('opacity',(lt>=1?0:(1-lt)*(r?.7:1)).toFixed(3))})}})}
-function render(){gD.replaceChildren();gL.replaceChildren();
+function render(){saveGame();gD.replaceChildren();gL.replaceChildren();
  if(sel!==null){
   if(left>0&&!(vsAI()&&turn==='A'))moves(sel).forEach(m=>{const[x,y]=px(m.c,m.y);el('polygon',{points:hexPts(x,y,R*.86),fill:'#ffb300','fill-opacity':.4,stroke:'#ffd54a','stroke-width':2.5},gL)});}
  syncAnim();els.p=[];
@@ -498,6 +498,26 @@ document.addEventListener('click',e=>{if(!$('pp').hidden&&!e.target.closest('#pp
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pp').hidden)openPal(false)});
 applyPal(false);
 
-newGame();
+
+/* Ukladanie rozohranej hry: stav sa ukladá po každej zmene a pri ďalšom spustení sa obnoví */
+function saveGame(){try{if(!P||over){localStorage.removeItem('pbSave');return}
+ const d={v:1,big:BIG,P:P.map(p=>({t:p.t,c:p.c,y:p.y})),ball,turn,left,moved,first,score,snap:{P:snap.P.map(p=>({t:p.t,c:p.c,y:p.y})),ball:snap.ball}};
+ if(pausing)d.pend=turn==='A'?'B':'A';
+ localStorage.setItem('pbSave',JSON.stringify(d))}catch(e){}}
+function loadGame(){try{const d=JSON.parse(localStorage.getItem('pbSave')||'null');
+ if(!d||d.v!==1||d.big!==BIG)return false;
+ const okPos=(c,y)=>Number.isInteger(c)&&Number.isInteger(y)&&valid(c,y);
+ const okP=a=>Array.isArray(a)&&a.length===NP*2&&a.every(p=>p&&(p.t==='A'||p.t==='B')&&okPos(p.c,p.y));
+ if(!okP(d.P)||!d.snap||!okP(d.snap.P)||!Array.isArray(d.ball)||!okPos(d.ball[0],d.ball[1])||!Array.isArray(d.snap.ball)||!okPos(d.snap.ball[0],d.snap.ball[1]))return false;
+ if(d.turn!=='A'&&d.turn!=='B')return false;
+ if(!d.score||![d.score.A,d.score.B].every(n=>Number.isInteger(n)&&n>=0&&n<3))return false;
+ if(!Number.isInteger(d.left)||d.left<0||d.left>3||!Number.isInteger(d.moved)||d.moved<0)return false;
+ gen++;dancing=false;aiBusy=false;pausing=false;over=false;sel=null;clearFx();
+ score={A:d.score.A,B:d.score.B};
+ if(d.pend==='A'||d.pend==='B'){setup(d.pend);msg='Začína '+NAME[d.pend].toLowerCase()+' tím (2 pohyby).'}
+ else{P=d.P.map(p=>({...p}));ball=[...d.ball];turn=d.turn;left=d.left;moved=d.moved;first=!!d.first;
+  snap={P:d.snap.P.map(p=>({...p})),ball:[...d.snap.ball]};snapVis();msg='Pokračuješ v rozohranej hre.'}
+ render();return true}catch(e){return false}}
+if(!loadGame())newGame();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
