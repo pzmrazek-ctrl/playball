@@ -133,7 +133,7 @@ html[data-anim="off"] #hl{animation:none}
 <div id="pp" role="dialog" aria-label="Farby" hidden></div>
 <details><summary>Pravidlá</summary><div class="rb">
 <p>Hra podľa pravidiel stolovej hry Playball od vydavateľstva Border Line Editions.</p>
-<p>Ťah: 1 až 3 pohyby (v prvom ťahu sady len 2). Pohyb = krok na susedné voľné políčko alebo skok cez jedného či viacerých susedných hráčov na prvé voľné políčko v tom smere (ak tam nie je voľné políčko, takýto skok sa nedá spraviť). Skok sa počíta ako jeden pohyb.</p>
+<p>Ťah: 1 až 3 pohyby (v prvom ťahu sady len 2). Pohyb = krok na susedné voľné políčko alebo skok cez jedného či viacerých susedných hráčov na prvé voľné políčko v tom smere (ak tam nie je, hráč sa odrazí späť). Skok sa počíta ako jeden pohyb.</p>
 <p>Lopta: hráč ju získa, keď vstúpi na jej políčko alebo preskočí hráča, ktorý ju nesie. Prihrávky sú neobmedzené, nie sú pohyb a idú v priamej línii bez súperovho hráča v ceste.</p>
 <p>Políčka s bodkou môžeš len prejsť, ťah na nich skončiť nesmieš. Do súperovej koncovej zóny môže hráč len s loptou – to je gól. Počas ťahu musíš urobiť aspoň jeden zmysluplný pohyb. Vyhráva prvý tím s troma gólmi. Po góle začína tím, ktorý ho dostal. Plochu si môžeš zvoliť: 3 vs 3 alebo 4 vs 4 hráči na tím.</p><p><b>Počítač:</b> ľahký často robí chyby a občas prehliadne gól, stredný hrá solídne, ťažký navyše bráni a nenechá ti voľnú gólovú šancu. Úroveň vyberieš v rozbaľovacom zozname vedľa tlačidla Nová hra.</p><p><b>Rozšírená plocha:</b> v nastaveniach (ikona palety) ju zapneš prepínačom. Hrá sa so 4 hráčmi na každej strane na väčšej ploche, pravidlá ostávajú rovnaké. Zmena plochy spustí novú hru.</p><p><b>Pridať na plochu:</b> iPhone – Zdieľať → Pridať na plochu. Android – menu ⋮ → Pridať na plochu alebo Inštalovať aplikáciu.</p><button id="inst" hidden>Inštalovať aplikáciu</button> <button onclick="this.closest('details').open=false">Zavrieť</button></div></details>
 </main>
@@ -262,7 +262,7 @@ function moves(i){const p=P[i],r=[],carry=ball[0]===p.c&&ball[1]===p.y;
   if(oppZone(p.t,c,y)&&!has)return;r.push({c,y,has,jmp,...ex})};
  for(const[a,b]of D){let c=p.c+a,y=p.y+b;if(!valid(c,y))continue;
   if(at(c,y)<0)add(c,y,[]);else{const j=[];while(valid(c,y)&&at(c,y)>=0){j.push(at(c,y));c+=a;y+=b}
-   if(valid(c,y))add(c,y,j)}}
+   if(valid(c,y))add(c,y,j);else if(j.some(k=>P[k].c===ball[0]&&P[k].y===ball[1]))add(p.c,p.y,j,{bounce:1,dir:[a,b]})}}
  return r}
 function passes(i){const p=P[i],r=[];if(!(ball[0]===p.c&&ball[1]===p.y))return r;
  for(const[a,b]of D){let c=p.c+a,y=p.y+b;while(valid(c,y)){const k=at(c,y);if(k>=0){if(P[k].t!==p.t)break;if(!oppZone(p.t,c,y))r.push({c,y})}c+=a;y+=b}}
@@ -294,9 +294,10 @@ function click(c,y,f){if(over||pausing||(vsAI()&&turn==='A'&&!f))return;const k=
   if(passes(sel).some(m=>m.c===c&&m.y===y)){ball=[c,y];sel=k;msg='Prihrávka.';animBall('pass',true);tap(.6,200);return render()}
   const m=left>0&&moves(sel).find(m=>m.c===c&&m.y===y);
   if(m){const p=P[sel],hadBall=ball[0]===p.c&&ball[1]===p.y,v0={...vis.p[sel]};let via=null;
+   if(m.bounce){const lj=P[m.jmp[m.jmp.length-1]],[lx,ly]=px(lj.c,lj.y),[a1,b1]=px(p.c+m.dir[0],p.y+m.dir[1]),[a0,b0]=px(p.c,p.y);via={vx:lx+(a1-a0)*.5,vy:ly+(b1-b0)*.5}}
    p.c=m.c;p.y=m.y;if(m.has)ball=[m.c,m.y];left--;moved++;msg='';tap(1,[0,262,330,392][Math.min(moved,3)]);
-   const kind=m.jmp.length?'jump':'step',d=animPiece(sel,kind,via);
-   if(m.has){const bv=hadBall&&via?{vx:vis.b.x+via.vx-v0.x,vy:vis.b.y+via.vy-v0.y}:null;animBall(kind,!hadBall,bv)}
+   const kind=m.bounce?'bounce':m.jmp.length?'jump':'step',d=animPiece(sel,kind,via);
+   if(m.has){const bv=hadBall&&via?{vx:vis.b.x+via.vx-v0.x,vy:vis.b.y+via.vy-v0.y}:null;animBall(m.bounce&&!hadBall?'jump':kind,!hadBall,bv)}
    if(oppZone(p.t,m.c,m.y)&&m.has)return goal(p.t,m.c,m.y,d);return render()}}
  if(k>=0&&P[k].t===turn){sel=k;msg=''}else{sel=null}
  render()}
