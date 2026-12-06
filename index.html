@@ -1156,7 +1156,7 @@ function pzUi(){
  else if(over)t='Vyriešené, ale po zobrazení riešenia sa nezapočíta do série.';
  else if(left===0)t='Došli ti pohyby a gól nepadol. Stlač Znova.';
  else if(PZ.note&&!moved)t=PZ.note;
- else t='Skóruj za jeden ťah (3 pohyby, prihrávky zadarmo). Treba prihrávku alebo skok cez 2+ hráčov. Riešenie je len jedno.'+(PZ.tries&&!PZ.ok&&!PZ.rev?' Pokus '+(PZ.tries+1)+'.':'');
+ else t='Skóruj za jeden ťah (3 pohyby + prihrávky).'+(PZ.tries&&!PZ.ok&&!PZ.rev?' Pokus '+(PZ.tries+1)+'.':'');
  $('pzt').textContent=t;
  $('pzh').disabled=over||PZ.auto;$('pzv').disabled=PZ.auto;
  $('pzsh').hidden=!PZ.ok;$('pzp').classList.toggle('sh',PZ.ok)}
